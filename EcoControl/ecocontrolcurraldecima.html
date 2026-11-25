@@ -303,7 +303,14 @@
     const ECO_VERSAO = "V.2026.4";
 
     // Mes encerrado dos indices: 1=Jan, 2=Fev, 3=Mar, 4=Abr, 5=Mai, 6=Jun, 7=Jul, 8=Ago, 9=Set, 10=Out, 11=Nov, 12=Dez
-    const ECO_MES_ENCERRADO_INDICES = 9;
+    // ATENCAO: o CSV de Empenho publicado no Wix historicamente fica ~1 mes
+    // atrasado em relacao a Receita e ao relatorio oficial (confira o mes
+    // mais recente presente no CSV antes de assumir que esta em dia). Os
+    // indicadores protegidos por ECO_LEGAL_MANUAL_POR_MES/ECO_MDE_MANUAL_POR_MES/
+    // ECO_PESSOAL_MANUAL_POR_MES continuam fieis ao relatorio oficial mesmo
+    // assim - cada mes reconciliado (9=Set, 10=Out) tem sua propria entrada,
+    // entao o historico/grafico de evolucao compara os meses de verdade.
+    const ECO_MES_ENCERRADO_INDICES = 10;
 
     // Usuarios do painel. Perfil "master" acessa como administrador; perfil "user" apenas visualiza o painel.
     // Observacao: senhas dentro do HTML nao sao seguras contra usuarios tecnicos, mas ficam iguais para todos os computadores.
@@ -337,62 +344,128 @@
       }
     };
 
-    // Valores oficiais opcionais para o indice de pessoal. Use 0 para calcular pelos CSVs quando possivel.
-    const ECO_PESSOAL_MANUAL = {
-      rclAjustada: 57207225.76,
-      despesaExecutivo: 0,
-      despesaTotalPessoal: 28722051.86
+    // Valores oficiais opcionais para o indice de pessoal, POR MES (chave =
+    // numero do mes/competencia do relatorio oficial, 1=Jan...12=Dez). Cada
+    // mes reconciliado fica com sua propria entrada aqui - os meses antigos
+    // NAO sao sobrescritos quando um mes novo e preenchido, entao o grafico
+    // de evolucao (chartLegalTrend) consegue comparar mes a mes de verdade,
+    // em vez de mostrar o mesmo valor "achatado" em todo o historico. Use 0
+    // em despesaExecutivo/despesaTotalPessoal para calcular pelos CSVs.
+    const ECO_PESSOAL_MANUAL_POR_MES = {
+      // Relatorio oficial Setembro/2026.
+      9: {
+        rclAjustada: 60096622.42,
+        despesaExecutivo: 0,
+        despesaTotalPessoal: 31467215.03
+      },
+      // Relatorio oficial Outubro/2026.
+      10: {
+        rclAjustada: 60903687.81,
+        despesaExecutivo: 0,
+        despesaTotalPessoal: 31897165.81
+      }
     };
 
-    // Ajustes manuais do MDE. Preencha com os valores exatos do relatorio
+    // Ajustes manuais do MDE, POR MES (mesma logica do ECO_PESSOAL_MANUAL_POR_MES
+    // acima). Preencha uma entrada nova com os valores exatos do relatorio
     // oficial (SisContabil) "Demonstrativo de Aplicacoes dos Recursos em
     // Educacao, Saude e Pessoal", itens 45/46/47 (empenhado/liquidado/pago),
-    // sempre que o calculo automatico do site divergir do relatorio. Isso
-    // evita ter que mexer na logica do codigo (funcao calcLegalFromRows)
-    // toda vez que um municipio novo tiver uma particularidade nesses itens.
+    // sempre que o calculo automatico do site divergir do relatorio, e deixe
+    // as entradas de meses anteriores como estao (viram historico/comparativo).
     //
     // Cada campo abaixo aceita "null" (o site calcula automaticamente a
     // partir dos CSVs) ou um numero (sobrescreve o calculo automatico com o
-    // valor oficial). Comece sempre com tudo em "null"/0 e so preencha um
-    // campo especifico quando o valor do site divergir do relatorio oficial
-    // naquele item.
-    const ECO_MDE_MANUAL = {
-      // Item 42/3 - Receita Resultante de Impostos (base de calculo do MDE).
-      baseReceitaImpostos: null,
+    // valor oficial).
+    const ECO_MDE_MANUAL_POR_MES = {
+      // Relatorio oficial Setembro/2026.
+      9: {
+        // Item 42/3 - Receita Resultante de Impostos (base de calculo do MDE).
+        // O CSV de Receita publicado no Wix historicamente fica 1 mes atras
+        // da competencia do relatorio oficial - preenchido com o valor
+        // oficial ate confirmar que o CSV ja esta em dia.
+        baseReceitaImpostos: 28795854.38,
+        // Itens 45.1/46.1/47.1 - Despesas com acoes tipicas de MDE (Educacao
+        // Infantil + Ensino Fundamental, exceto FUNDEB). Item 23 (TOTAL): o
+        // CSV de Empenho publicado no Wix historicamente fica 1 mes atras da
+        // competencia do relatorio oficial.
+        despesaTipicaMDE: { emp: 3507107.21, liq: 3223778.16, pag: 3107372.11 },
+        // Itens 45.2/46.2/47.2 - Valor lancado destinado ao FUNDEB no mes (4.1).
+        deducaoFundebLancada: 3583920.80,
+        // Itens 45.3/46.3/47.3 - Valor excedente ao superavit de 10% do
+        // FUNDEB nao aplicado no exercicio = 0,00 neste mes.
+        excedenteFundeb: { emp: 0, liq: 0, pag: 0 },
+        // Itens 45.4/46.4/47.4 - Superavit permitido do exercicio anterior
+        // ainda nao aplicado (inalterado desde Julho/2026).
+        superavitAnteriorNaoAplicado: 545633.76,
+        restosAPagarSemDisponibilidade: 0,
+        cancelamentoRestosAPagar: 0
+      },
+      // Relatorio oficial Outubro/2026.
+      10: {
+        baseReceitaImpostos: 30680302.97,
+        despesaTipicaMDE: { emp: 4275022.28, liq: 3784936.64, pag: 3718761.79 },
+        deducaoFundebLancada: 3911533.74,
+        excedenteFundeb: { emp: 0, liq: 0, pag: 0 },
+        // Superavit anterior finalmente ZEROU neste mes (estava em
+        // R$545.633,76 desde Julho/2026 - foi totalmente aplicado).
+        superavitAnteriorNaoAplicado: 0,
+        restosAPagarSemDisponibilidade: 0,
+        cancelamentoRestosAPagar: 0
+      }
+    };
 
-      // Itens 45.1/46.1/47.1 - Despesas com acoes tipicas de MDE (Educacao
-      // Infantil + Ensino Fundamental, exceto FUNDEB).
-      despesaTipicaMDE: { emp: null, liq: null, pag: null },
-
-      // Itens 45.2/46.2/47.2 - Valor lancado destinado ao FUNDEB no mes (4.1).
-      deducaoFundebLancada: 2570659.57,
-
-      // Itens 45.3/46.3/47.3 - Valor excedente ao superavit de 10% do FUNDEB
-      // nao aplicado no exercicio. ATENCAO: o calculo automatico do site soma
-      // toda despesa com fonte do FUNDEB sem limitar por subfonte (impostos/
-      // VAAF/VAAT/VAAR/ETI); o relatorio oficial limita cada subfonte ao que
-      // foi recebido dela no proprio exercicio. Se o municipio gastou de uma
-      // subfonte (ex.: VAAF) mais do que recebeu dela no ano (usando saldo de
-      // anos anteriores), este item vem > 0 no relatorio oficial e PRECISA
-      // ser preenchido aqui, senao o MDE sai maior do que deveria.
-      excedenteFundeb: { emp: null, liq: null, pag: null },
-
-      // Itens 45.4/46.4/47.4 - Superavit permitido do exercicio anterior
-      // ainda nao aplicado (relatorio de dezembro do ano anterior; normalmente
-      // igual para emp/liq/pag). Confira todo mes - costuma virar 0 assim que
-      // o superavit anterior for totalmente aplicado.
-      superavitAnteriorNaoAplicado: 543633.76,
-
-      // Itens 45.5/46.5/47.5 - Restos a pagar sem disponibilidade financeira.
-      restosAPagarSemDisponibilidade: 0,
-
-      // Itens 45.6/46.6/47.6 - Cancelamento de restos a pagar.
-      cancelamentoRestosAPagar: 0
+    // Ajustes manuais dos indicadores ASPS, FUNDEB Magisterio, VAAT-Infantil,
+    // VAAT-Investimento e ETI, POR MES (mesma logica dos dois blocos acima).
+    // O calculo automatico classifica a despesa pelos CSVs (funcao/subfuncao/
+    // fonte/CO), mas o CSV exportado do Wix as vezes nao reflete 100% do
+    // SisContabil fechado (restos a pagar de exercicios anteriores liquidados
+    // no mes corrente, empenhos do FUNDEB sem o campo CO preenchido, ou o CSV
+    // de Empenho/Receita publicado um mes atras da competencia do relatorio
+    // oficial). Preencha emp/liq/pag com os valores exatos do relatorio
+    // oficial sempre que o automatico divergir; deixe null para manter o
+    // calculo automatico.
+    const ECO_LEGAL_MANUAL_POR_MES = {
+      // Relatorio oficial Setembro/2026.
+      9: {
+        asps: { emp: 4288858.42, liq: 3935479.88, pag: 3865372.94 },
+        fundebMagisterio: { emp: 10662065.95, liq: 10263413.14, pag: 10128111.55 },
+        vaatInfantil: { emp: 889911.51, liq: 746409.98, pag: 729651.59 },
+        vaatInvestimento: { emp: 778941.63, liq: 735667.23, pag: 676368.30 },
+        // Bases (denominadores) oficiais - necessarias porque o CSV de
+        // Receita tambem fica atrasado em relacao a competencia do relatorio.
+        bases: {
+          baseAsps: 28795854.38,
+          fundebRec: 12610856.04,
+          fundebRecMagisterio: 12020033.80,
+          vaatRec: 3220288.37
+        }
+      },
+      // Relatorio oficial Outubro/2026.
+      10: {
+        asps: { emp: 4760236.06, liq: 4275571.51, pag: 4205564.57 },
+        fundebMagisterio: { emp: 11984636.99, liq: 11515464.04, pag: 11380162.45 },
+        vaatInfantil: { emp: 2008427.34, liq: 1782789.75, pag: 1766031.36 },
+        vaatInvestimento: { emp: 778941.63, liq: 735667.23, pag: 676368.30 },
+        // Primeiro mes com gasto ETI 4% (itens 41.1/41.2/41.3) - antes sempre
+        // 0,00. Sem override o automatico provavelmente fica zerado tambem
+        // (CO 1080/fonte 546 pode estar sem classificacao no CSV ainda).
+        eti: { emp: 79102.45, liq: 79102.45, pag: 79102.45 },
+        bases: {
+          baseAsps: 29055959.11,
+          fundebRec: 13899001.31,
+          fundebRecMagisterio: 13244167.36,
+          vaatRec: 3575185.24
+        }
+      }
     };
 
     // Meta legal do VAAT-Infantil: varia por municipio (Anexo VAAT do FNDE).
     // Confira no relatorio oficial, item 37 ("Despesa Minima... Educacao Infantil").
-    const ECO_META_VAAT_INFANTIL = 52.5;
+    // NOTA: o percentual oficial mudou de 52,50% (Julho/2026) para 52,79%
+    // a partir de Agosto/2026, sem nota explicativa de excecao - parece ser
+    // recalculo normal do anexo VAAT/FNDE. Confirmado igual em Setembro e
+    // Outubro/2026 (item 37). Reconfirme todo mes.
+    const ECO_META_VAAT_INFANTIL = 52.79;
 
     /* =====================================================================
        FIM DA AREA EDITAVEL
@@ -405,6 +478,12 @@
       metas: { saude: 15, mde: 25, fundebMagisterio: 70, vaatInfantil: ECO_META_VAAT_INFANTIL, vaatInvestimento: 15, eti: 4, pessoal: 54 },
       codigosBaseASPS: ["111", "17115111", "17215001", "17215201", "17115201", "17215101"],
       codigosBaseMDE: ["111", "17115111", "17115121", "17215001", "17215201", "17115201", "17215101"],
+      // Subfuncoes elegiveis para ASPS (Lei Complementar 141/2012, art. 3):
+      // 301 Atencao Basica, 302 Assist. Hospitalar/Ambulatorial, 303 Suporte
+      // Profilatico/Terapeutico, 304 Vigilancia Sanitaria, 305 Vigilancia
+      // Epidemiologica, 306 Alimentacao e Nutricao. Qualquer outra subfuncao
+      // lancada com funcao "10 - Saude" NAO conta para o indicador ASPS.
+      subfuncoesASPS: ["301", "302", "303", "304", "305", "306"],
       fontesFundeb: ["540", "541", "542", "543", "546"],
       fontesVAAT: ["542"],
       fontesETI: ["546"],
@@ -427,8 +506,9 @@
         diarias:       { campo: "elemento", modo: "prefix", valores: ["14"] },
         investimentos: { campo: "grupo de natureza de despesa", modo: "prefix", valores: ["4"] }
       },
-      pessoalManual: ECO_PESSOAL_MANUAL,
-      mdeManual: ECO_MDE_MANUAL
+      pessoalManualPorMes: ECO_PESSOAL_MANUAL_POR_MES,
+      mdeManualPorMes: ECO_MDE_MANUAL_POR_MES,
+      legalManualPorMes: ECO_LEGAL_MANUAL_POR_MES
     };
 
     const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
@@ -671,14 +751,18 @@
       }, { exec: empty3(), total: empty3() });
       const rclExercicio = sumRclRows(receitaExercicio);
       const rcl12Calculada = sumRclRows(receita12);
-      const rcl12 = ECO_CONFIG.pessoalManual.rclAjustada || rcl12Calculada;
+      // Override por mes/competencia (ver ECO_PESSOAL_MANUAL_POR_MES): cada
+      // mes reconciliado usa seu proprio valor oficial, meses sem entrada
+      // (ainda nao reconciliados) caem no calculo automatico pelos CSVs.
+      const pessoalManualMes = (ECO_CONFIG.pessoalManualPorMes || {})[mesLimite + 1] || {};
+      const rcl12 = pessoalManualMes.rclAjustada || rcl12Calculada;
       const dtpExercicio = calcDtp(despesaExercicio);
       const dtp12 = calcDtp(despesa12);
-      if(ECO_CONFIG.pessoalManual.despesaExecutivo){
-        dtp12.exec.liq = ECO_CONFIG.pessoalManual.despesaExecutivo;
+      if(pessoalManualMes.despesaExecutivo){
+        dtp12.exec.liq = pessoalManualMes.despesaExecutivo;
       }
-      if(ECO_CONFIG.pessoalManual.despesaTotalPessoal){
-        dtp12.total.liq = ECO_CONFIG.pessoalManual.despesaTotalPessoal;
+      if(pessoalManualMes.despesaTotalPessoal){
+        dtp12.total.liq = pessoalManualMes.despesaTotalPessoal;
       }
       return {
         exercicio: {
@@ -733,7 +817,7 @@
         const func = col(d, "funcao"), sub = col(d, "subfuncao"), fonte = col(d, "fonte do recurso"), co = col(d, "co");
         const grupo = col(d, "grupo de natureza de despesa"), elemento = col(d, "elemento");
         const v = vals3(d);
-        if(includesAny(func, ["10 - saude"]) && firstPrefix(fonte, ["500"])) add3(saude, v);
+        if(includesAny(func, ["10 - saude"]) && firstPrefix(sub, ECO_CONFIG.subfuncoesASPS) && firstPrefix(fonte, ["500"])) add3(saude, v);
         if(includesAny(func, ["12 - educacao"]) && firstPrefix(fonte, ["500"])) add3(mde, v);
         if(firstPrefix(fonte, ECO_CONFIG.fontesFundeb)){
           add3(fundebTotal, v);
@@ -748,11 +832,14 @@
         if(firstPrefix(fonte, ECO_CONFIG.fontesETI) || ECO_CONFIG.cosETI.some(x => co.includes(x))) add3(eti, v);
       });
       const baseAsps = baseAspsNet;
-      const mdeAjustes = ECO_CONFIG.mdeManual || {};
-      // Todo valor abaixo pode ser sobrescrito em ECO_MDE_MANUAL com o numero
-      // exato do relatorio oficial (SisContabil), sem precisar mexer nesta
-      // funcao. Veja os comentarios em ECO_MDE_MANUAL para o que cada campo
-      // representa.
+      // Override por mes/competencia (ver ECO_MDE_MANUAL_POR_MES): cada mes
+      // reconciliado usa seu proprio valor oficial; meses sem entrada caem
+      // no calculo automatico pelos CSVs.
+      const mdeAjustes = (ECO_CONFIG.mdeManualPorMes || {})[mesLimite + 1] || {};
+      // Todo valor abaixo pode ser sobrescrito em ECO_MDE_MANUAL_POR_MES com
+      // o numero exato do relatorio oficial (SisContabil), sem precisar mexer
+      // nesta funcao. Veja os comentarios em ECO_MDE_MANUAL_POR_MES para o
+      // que cada campo representa.
       const baseMde = mdeAjustes.baseReceitaImpostos != null ? mdeAjustes.baseReceitaImpostos : baseMdeNet;
       const despesaTipicaOverride = mdeAjustes.despesaTipicaMDE || {};
       const mdeTipica = {
@@ -793,20 +880,67 @@
       // mas nao integra a base dos 70% de Magisterio.
       const fundebRecMagisterio = fundebRec - fundebVaarRec;
       const pessoal = calcPessoalIndices(ano, mesLimite, receitaByYear, despesaByYear);
-      const saudePct = pct3(saude, baseAsps);
+      // ASPS/FUNDEB Magisterio/VAAT-Infantil/VAAT-Investimento/ETI podem ser
+      // sobrescritos em ECO_LEGAL_MANUAL_POR_MES com o valor exato do
+      // relatorio oficial daquele mes, do mesmo jeito que o MDE ja faz acima
+      // (veja os comentarios em ECO_LEGAL_MANUAL_POR_MES). Cada mes
+      // reconciliado usa seu proprio valor oficial; meses sem entrada caem
+      // no calculo automatico pelos CSVs.
+      const legalManual = (ECO_CONFIG.legalManualPorMes || {})[mesLimite + 1] || {};
+      const applyLegalOverride = (vals, override) => {
+        override = override || {};
+        return {
+          emp: override.emp != null ? override.emp : vals.emp,
+          liq: override.liq != null ? override.liq : vals.liq,
+          pag: override.pag != null ? override.pag : vals.pag
+        };
+      };
+      // As bases (denominadores) tambem podem ficar desatualizadas: o CSV de
+      // Receita as vezes fica um mes atras da competencia do relatorio
+      // oficial (o mesmo problema que afeta o CSV de Empenho, so que aqui do
+      // lado da receita). Se ECO_CONFIG.legalManualPorMes[mes].bases tiver um
+      // valor, ele sobrescreve a base calculada pelos CSVs.
+      const basesManual = legalManual.bases || {};
+      const baseAspsFinal = basesManual.baseAsps != null ? basesManual.baseAsps : baseAsps;
+      const fundebRecFinal = basesManual.fundebRec != null ? basesManual.fundebRec : fundebRec;
+      const fundebRecMagisterioFinal = basesManual.fundebRecMagisterio != null ? basesManual.fundebRecMagisterio : fundebRecMagisterio;
+      const vaatRecFinal = basesManual.vaatRec != null ? basesManual.vaatRec : vaatRec;
+      const saudeFinal = applyLegalOverride(saude, legalManual.asps);
+      const fundebMagFinal = applyLegalOverride(fundebMag, legalManual.fundebMagisterio);
+      const vaatInfFinal = applyLegalOverride(vaatInf, legalManual.vaatInfantil);
+      const vaatInvFinal = applyLegalOverride(vaatInv, legalManual.vaatInvestimento);
+      const etiFinal = applyLegalOverride(eti, legalManual.eti);
+      const saudePct = pct3(saudeFinal, baseAspsFinal);
       const mdePct = pct3(mdeComDed, baseMde);
-      const fundebMagPct = pct3(fundebMag, fundebRecMagisterio);
-      const vaatInfantilPct = pct3(vaatInf, vaatRec);
-      const vaatInvestimentoPct = pct3(vaatInv, vaatRec);
-      const etiPct = pct3(eti, fundebRec);
-      const fundebDisponibilidade = calcDisponibilidadeFundeb(disp || [], fundebRec, mesLimite);
+      const fundebMagPct = pct3(fundebMagFinal, fundebRecMagisterioFinal);
+      const vaatInfantilPct = pct3(vaatInfFinal, vaatRecFinal);
+      const vaatInvestimentoPct = pct3(vaatInvFinal, vaatRecFinal);
+      const etiPct = pct3(etiFinal, fundebRecFinal);
+      const fundebDisponibilidade = calcDisponibilidadeFundeb(disp || [], fundebRecFinal, mesLimite);
+      // "Saldo FUNDEB" tem dois conceitos possiveis, e o relatorio oficial usa
+      // o de baixo (nao o saldo bancario): receita FUNDEB recebida menos
+      // despesa FUNDEB aplicada no exercicio (regime de competencia), nao o
+      // saldo conciliado em conta (regime de caixa). Mantemos os dois lado a
+      // lado no painel porque medem coisas diferentes e uteis.
+      const naoAplicadoOficial = {
+        emp: Math.max(0, fundebRecFinal - fundebTotal.emp),
+        liq: Math.max(0, fundebRecFinal - fundebTotal.liq),
+        pag: Math.max(0, fundebRecFinal - fundebTotal.pag)
+      };
+      const limiteSuperavitOficial = fundebRecFinal * 0.10;
+      const fundebDisponibilidadeOficial = {
+        saldo: naoAplicadoOficial.liq,
+        limite: limiteSuperavitOficial,
+        percentual: fundebRecFinal ? naoAplicadoOficial.liq / fundebRecFinal * 100 : 0,
+        ok: naoAplicadoOficial.liq <= limiteSuperavitOficial
+      };
       const summaryItems = [
-        { name:"SAUDE - ASPS", desc:"Despesa com ASPS", base:baseAsps, minPct:15, values:saude, pct:saudePct },
+        { name:"SAUDE - ASPS", desc:"Despesa com ASPS", base:baseAspsFinal, minPct:15, values:saudeFinal, pct:saudePct },
         { name:"MDE", desc:"Despesa com MDE", base:baseMde, minPct:25, values:mdeComDed, pct:mdePct },
-        { name:"FUNDEB Magisterio", desc:"Despesa com FUNDEB", base:fundebRecMagisterio, minPct:70, values:fundebMag, pct:fundebMagPct },
-        { name:"VAAT - Infantil", desc:"Despesa com VAAT", base:vaatRec, minPct:ECO_CONFIG.metas.vaatInfantil, values:vaatInf, pct:vaatInfantilPct },
-        { name:"VAAT - Capital", desc:"Despesa com VAAT", base:vaatRec, minPct:15, values:vaatInv, pct:vaatInvestimentoPct },
-        { name:"FUNDEB ETI 4%", desc:"Despesa FUNDEB ETI 4%", base:fundebRec, minPct:4, values:eti, pct:etiPct }
+        { name:"FUNDEB Magisterio", desc:"Despesa com FUNDEB", base:fundebRecMagisterioFinal, minPct:70, values:fundebMagFinal, pct:fundebMagPct },
+        { name:"VAAT - Infantil", desc:"Despesa com VAAT", base:vaatRecFinal, minPct:ECO_CONFIG.metas.vaatInfantil, values:vaatInfFinal, pct:vaatInfantilPct },
+        { name:"VAAT - Capital", desc:"Despesa com VAAT", base:vaatRecFinal, minPct:15, values:vaatInvFinal, pct:vaatInvestimentoPct },
+        { name:"FUNDEB ETI 4%", desc:"Despesa FUNDEB ETI 4%", base:fundebRecFinal, minPct:4, values:etiFinal, pct:etiPct }
       ];
       return {
         ano,
@@ -824,6 +958,7 @@
         vaatInvestimentoPct,
         etiPct,
         fundebDisponibilidade,
+        fundebDisponibilidadeOficial,
         summaryItems,
         pessoalExecPct: pessoal.ultimos12.exec,
         pessoalTotalPct: pessoal.ultimos12.total,
@@ -983,9 +1118,12 @@
       const disp = latest.fundebDisponibilidade || { saldo:0, limite:0, percentual:0, ok:true };
       const dispDiff = disp.limite - disp.saldo;
       const dispCls = disp.ok ? "diff-pos" : "diff-neg";
+      const dispOf = latest.fundebDisponibilidadeOficial || { saldo:0, limite:0, percentual:0, ok:true };
+      const dispOfDiff = dispOf.limite - dispOf.saldo;
+      const dispOfCls = dispOf.ok ? "diff-pos" : "diff-neg";
       html += `<tr class="subsec"><td colspan="8">DISPONIBILIDADE DE SALDO FUNDEB - LIMITE MAXIMO DE 10%</td></tr>`;
       html += `<tr>
-        <td><strong>SALDO FUNDEB</strong></td>
+        <td><strong>SALDO FUNDEB (caixa)</strong></td>
         <td>Saldo conciliado das contas FUNDEB</td>
         <td class="num">${fmtBR(disp.limite)}</td>
         <td class="num">10,00%</td>
@@ -993,6 +1131,16 @@
         <td class="num ${dispCls}">${pct(disp.percentual)}</td>
         <td class="num ${dispCls}">${fmtBR(dispDiff)}</td>
         <td class="num ${dispCls}">${pct(10 - disp.percentual)}</td>
+      </tr>`;
+      html += `<tr>
+        <td><strong>SALDO FUNDEB (oficial)</strong></td>
+        <td>Receita recebida - despesa aplicada (SisContabil)</td>
+        <td class="num">${fmtBR(dispOf.limite)}</td>
+        <td class="num">10,00%</td>
+        <td class="num ${dispOfCls}">${fmtBR(dispOf.saldo)}</td>
+        <td class="num ${dispOfCls}">${pct(dispOf.percentual)}</td>
+        <td class="num ${dispOfCls}">${fmtBR(dispOfDiff)}</td>
+        <td class="num ${dispOfCls}">${pct(10 - dispOf.percentual)}</td>
       </tr>`;
       const p = latest.pessoal;
       const pessoalRows = [
@@ -1034,7 +1182,8 @@
         {label:"VAAT Infantil", value:pct(latest.vaatInfantilPct.liq), sub:"Oficial liquidado - meta " + pct(ECO_CONFIG.metas.vaatInfantil), color: latest.vaatInfantilPct.liq >= ECO_CONFIG.metas.vaatInfantil ? "green" : "red"},
         {label:"VAAT Investimento", value:pct(latest.vaatInvestimentoPct.liq), sub:"Oficial liquidado - meta 15%", color: latest.vaatInvestimentoPct.liq >= 15 ? "green" : "red"},
         {label:"ETI", value:pct(latest.etiPct.liq), sub:"Oficial liquidado - meta 4%", color: latest.etiPct.liq >= 4 ? "green" : "red"},
-        {label:"Saldo FUNDEB", value:pct(latest.fundebDisponibilidade.percentual), sub:"Disponibilidade maxima 10% da receita", color: latest.fundebDisponibilidade.ok ? "green" : "red"},
+        {label:"Saldo FUNDEB (caixa)", value:pct(latest.fundebDisponibilidade.percentual), sub:"Saldo bancario conciliado - maximo 10% da receita", color: latest.fundebDisponibilidade.ok ? "green" : "red"},
+        {label:"Saldo FUNDEB (oficial)", value:pct(latest.fundebDisponibilidadeOficial.percentual), sub:"Receita recebida - despesa aplicada (SisContabil) - maximo 10%", color: latest.fundebDisponibilidadeOficial.ok ? "green" : "red"},
         {label:"Pessoal Exec. 12m", value:pct(latest.pessoalExecPct.liq), sub:"Sem Camara - limite 54%", color: latest.pessoalExecPct.liq <= 54 ? "green" : "red"},
         {label:"Pessoal Total 12m", value:pct(latest.pessoalTotalPct.liq), sub:"Com Camara - limite 60%", color: latest.pessoalTotalPct.liq <= 60 ? "green" : "red"},
         {label:"Pessoal Exec. exercicio", value:pct(latest.pessoalExercicioExecPct.liq), sub:"Jan ate competencia"},
@@ -1060,16 +1209,28 @@
       ]}, options:chartOptions("%") });
       document.getElementById("legalTable").innerHTML = renderLegalSummary(latest);
     }
-    function renderFolha(folha){
+    function renderFolha(folha, legal){
       const latestYear = ECO_CONFIG.anos.filter(a => folha[a] && folha[a].total).slice(-1)[0] || ECO_CONFIG.anos[ECO_CONFIG.anos.length-1];
       const latest = folha[latestYear];
       const tipos = ["Eletivos","Comissionados","Contratados","Efetivos","Inativos/Pensionistas","Outros"];
-      cards("folhaCards", [
+      // Cruza a contagem de cargos com o quanto a folha representa da RCL
+      // (mesmo indicador "Pessoal Exec./Total 12m" da aba Indices Legais),
+      // para dar uma nocao de impacto financeiro junto com o quadro de
+      // pessoal, nao so a contagem de cabecas.
+      const legalLatest = (legal || []).filter(x => x.base || x.fundebRec).slice(-1)[0] || (legal || [])[((legal || []).length) - 1];
+      const folhaCardsData = [
         {label:"Ano analisado", value:latestYear, sub:"Ultimo CSV disponivel"},
         {label:"Total de servidores", value:latest.total.toLocaleString("pt-BR"), sub:"Matriculas/CPFs unicos"},
         {label:"Efetivos", value:(latest.tipo.Efetivos||0).toLocaleString("pt-BR"), sub:pct(latest.total ? (latest.tipo.Efetivos||0)/latest.total*100 : 0)},
         {label:"Comissionados", value:(latest.tipo.Comissionados||0).toLocaleString("pt-BR"), sub:pct(latest.total ? (latest.tipo.Comissionados||0)/latest.total*100 : 0)}
-      ]);
+      ];
+      if(legalLatest){
+        folhaCardsData.push(
+          {label:"Pessoal Total 12m (RCL)", value:pct(legalLatest.pessoalTotalPct.liq), sub:"Despesa com pessoal / RCL - limite 60%", color: legalLatest.pessoalTotalPct.liq <= 60 ? "green" : "red"},
+          {label:"Pessoal Exec. 12m (RCL)", value:pct(legalLatest.pessoalExecPct.liq), sub:"Sem Camara - limite 54%", color: legalLatest.pessoalExecPct.liq <= 54 ? "green" : "red"}
+        );
+      }
+      cards("folhaCards", folhaCardsData);
       makeChart("chartTiposCargo", { type:"doughnut", data:{ labels:tipos, datasets:[{ data:tipos.map(t=>latest.tipo[t]||0), backgroundColor:COLORS }]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}} });
       makeChart("chartEvolucaoCargos", { type:"line", data:{ labels:ECO_CONFIG.anos, datasets:tipos.map((t,i) => ({
         label:t,
@@ -1241,8 +1402,9 @@
         const [pessoal, despesas, receita, disponibilidades] = await Promise.all([loadGroup("pessoal"), loadGroup("despesas"), loadGroup("receita"), loadGroup("disponibilidades")]);
         const municipio = validateMunicipios({ pessoal, despesas, receita, disponibilidades });
         setMunicipioHeader(municipio);
-        renderLegal(calcLegalMonthly(receita, despesas, disponibilidades));
-        renderFolha(calcFolha(pessoal));
+        const legal = calcLegalMonthly(receita, despesas, disponibilidades);
+        renderLegal(legal);
+        renderFolha(calcFolha(pessoal), legal);
         renderDespesas(calcDespesas(despesas));
         renderReceitas(calcReceitas(receita));
         renderResultado(calcResultadoOrcamentario(receita, despesas));

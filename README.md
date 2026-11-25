@@ -15,32 +15,20 @@ Na Fase 2, será feita integração com Wix Studio + Velo para persistência rea
 ## 📁 Estrutura do Projeto
 
 ```
-EcoHUB/
-├── index.html                  # Página principal (Home)
-│
-├── css/
-│   ├── variables.css           # Design System (cores, espaçamentos, etc.)
-│   ├── reset.css               # Normalização de estilos HTML
-│   ├── typography.css          # Hierarquia de textos
-│   ├── layout.css              # Grid, flexbox, containers
-│   ├── animations.css          # Transições e efeitos
-│   ├── home.css                # Estilos específicos da Home
-│   └── components/
-│       ├── button.css          # Componente Botão (4 tipos)
-│       └── modal.css           # Componente Modal (autenticação)
-│
-├── js/
-│   ├── api.js                  # Abstração da API (será Wix depois)
-│   ├── animations.js           # Controlador de animações
-│
-├── data/
-│   ├── apps.json               # Sistemas disponíveis
-│   ├── cities.json             # Municípios
-│   ├── users.json              # Usuários
-│   └── permissions.json        # Permissões (relacionamentos)
-│
-└── README.md                   # Este arquivo
+EcoHub/
+├── EcoplanMain/          # Site principal (servido em "/" — ver vercel.json)
+├── EcoControl/           # Painéis fiscais: Bonito de Santa Fé e Curral de Cima
+├── index.html            # EcoHub — launcher de sistemas
+├── admin.html            # EcoHub — painel administrativo
+├── api/                  # Funções serverless (login via Wix)
+├── assets/               # Logo do EcoHub
+├── css/                  # Estilos do EcoHub (+ components/)
+├── js/                   # api.js (dados/auth) e admin.js (painel)
+├── data/                 # JSON seed: apps, cities, users, access
+└── vercel.json           # Rotas do site principal
 ```
+
+Detalhes completos em [PROJECT.md](PROJECT.md).
 
 ---
 
@@ -115,27 +103,6 @@ await api.getApps()           // Obter aplicativos ativos
 await api.getMunicipalities() // Obter municípios
 await api.authenticate(...)   // Fazer login (simulado)
 ```
-
-### `animations.js` — Controlador de Animações
-
-Controla todas as animações e transições.
-
-**Métodos principais:**
-```javascript
-animations.fadeIn(element)
-animations.slideInUp(element)
-animations.scaleIn(element)
-animations.vibrate(element)
-animations.openModal(element)
-animations.closeModal(element)
-animations.staggerIn(elements) // Entrada em cascata
-```
-
-**Timing padrão:**
-- Microinterações: 100-150ms
-- Hover: 180ms
-- Abrir Modal: 250ms
-- Fade: 200ms
 
 ---
 

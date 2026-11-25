@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@1,18..72,400;1,18..72,500&display=swap" rel="stylesheet" />
 <script>
-try{if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.className+=' reveal-armed';}}catch(e){}
+try{if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){document.documentElement.className+=' reveal-armed';}}catch(e){}
 try{var _t=localStorage.getItem('ecoplan-theme');if(_t){document.documentElement.setAttribute('data-theme',_t);}else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}
 </script>
 <style>
@@ -83,10 +83,6 @@ body.menu-open .mobile-menu{transform:translateX(0)}
 [data-theme="dark"] .theme-toggle .icon-sun{display:block}[data-theme="dark"] .theme-toggle .icon-moon{display:none}
 [data-theme="dark"]{--bg:#0F1014;--surface:#1A1C22;--surface-2:#22252D;--ink:#F0EDE8;--ink-soft:#9BA2B0;--muted:#60656F;--line:#2A2D36;--line-soft:#1E2128;--orange-tint:rgba(232,89,12,.14);--shadow-sm:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.35);--shadow-md:0 4px 12px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.4);--shadow-lg:0 8px 24px rgba(0,0,0,.35),0 30px 70px rgba(0,0,0,.5)}
 [data-theme="dark"] .header.scrolled{background:rgba(12,13,16,.88)}
-@keyframes revUp{from{transform:translateY(32px)}to{transform:translateY(0)}}
-html.reveal-armed .reveal{opacity:0;transform:translateY(32px)}
-html.reveal-armed .reveal.visible{animation:revUp .7s cubic-bezier(.2,.7,.3,1) forwards;opacity:1}
-.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
 
 /* HERO */
 .hero-eco{background:linear-gradient(160deg,#1C2637,#232F40);color:#fff;position:relative;overflow:hidden;padding-top:clamp(72px,10vw,120px);padding-bottom:clamp(72px,10vw,120px)}
@@ -169,6 +165,56 @@ html.reveal-armed .reveal.visible{animation:revUp .7s cubic-bezier(.2,.7,.3,1) f
   .footer-top{grid-template-columns:1fr}
   .articles-grid{grid-template-columns:1fr}
 }
+
+/* ============================================================
+   POLISH — acabamento compartilhado (mesmo bloco em todas as
+   páginas do EcoplanMain; ao alterar, replique nas outras)
+   ============================================================ */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+html{scroll-padding-top:96px}
+h1,h2{text-wrap:balance}
+p,li,blockquote{text-wrap:pretty}
+[data-count],.stat b{font-variant-numeric:tabular-nums}
+img{-webkit-user-drag:none}
+
+/* Resposta ao toque: tudo que é clicável "afunda" levemente */
+.btn,.theme-toggle,.menu-toggle,.filter-btn,.footer-social a,.nav-links a{
+  transition-property:transform,box-shadow,background-color,border-color,color,opacity;
+  transition-duration:.2s;transition-timing-function:var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.menu-toggle span,.menu-toggle span::before,.menu-toggle span::after{transition:transform .25s var(--ease-out),top .25s var(--ease-out),background-color .2s}
+.mobile-menu{transition:transform .4s cubic-bezier(.32,.72,0,1)}
+
+/* Em telas de toque não existe hover: nada de cards "presos" levantados */
+@media (hover:none){
+  .benefit:hover,.svc-card:hover,.quote:hover,.valor:hover,.svc-row:hover,.pref-card:hover,
+  .aut-card:hover,.portal-card:hover,.art-card:hover,.location-card:hover,
+  .btn:hover,.footer-social a:hover{transform:none}
+}
+
+.btn:active,.theme-toggle:active,.menu-toggle:active,.filter-btn:active{transform:scale(.97);transition-duration:.1s}
+
+/* Entrada ao rolar: aparece quando entra na tela, não tudo de uma vez no load */
+html.reveal-armed .reveal{opacity:0;transform:translateY(18px);animation:none}
+html.reveal-armed .reveal.visible{
+  opacity:1;transform:none;
+  transition:opacity .7s var(--ease-out),transform .8s var(--ease-out);
+}
+html.reveal-armed .reveal.visible.d1{transition-delay:.06s}
+html.reveal-armed .reveal.visible.d2{transition-delay:.12s}
+html.reveal-armed .reveal.visible.d3{transition-delay:.18s}
+@media print{html.reveal-armed .reveal{opacity:1;transform:none}}
+
+/* Troca de tema suave (classe aplicada só durante a troca) */
+html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
+  transition:background-color .3s ease,border-color .3s ease,color .3s ease,fill .3s ease !important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn:active,.theme-toggle:active,.menu-toggle:active,.filter-btn:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -212,6 +258,15 @@ html.reveal-armed .reveal.visible{animation:revUp .7s cubic-bezier(.2,.7,.3,1) f
   </div>
   <a class="btn btn-primary" href="area-do-cliente.html">Área do Cliente</a>
 </nav>
+
+<main id="main">
+<section class="hero-eco">
+  <div class="wrap">
+    <span class="eyebrow reveal">Eco Cliente</span>
+    <h1 class="reveal d1">Comunicados e conteúdos <em>para você</em></h1>
+    <p class="hero-eco-lede reveal d2">Avisos, orientações e materiais publicados pela equipe Ecoplan para os municípios e entidades que atendemos.</p>
+  </div>
+</section>
 
 <div class="filter-bar" id="filterBar">
   <div class="wrap">
@@ -347,11 +402,6 @@ if (menuToggle && mobileMenu) {
 var header = document.querySelector('.header');
 window.addEventListener('scroll', function() { if (header) header.classList.toggle('scrolled', window.scrollY > 10); }, { passive: true });
 
-/* REVEAL */
-if (document.documentElement.classList.contains('reveal-armed')) {
-  var obs = new IntersectionObserver(function(es) { es.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach(function(el) { obs.observe(el); });
-}
 
 /* ARTICLES */
 function getArticles() {
@@ -454,6 +504,25 @@ loadPage();
 
 /* Refresh articles when tab regains focus (in case admin published while this tab was open) */
 window.addEventListener('focus', loadPage);
+</script>
+<script>
+/* POLISH — reveal ao rolar + troca de tema suave (compartilhado) */
+(function(){
+  var root=document.documentElement;
+  if(root.classList.contains('reveal-armed')){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  }
+  var t;
+  document.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('.theme-toggle'))return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    root.classList.add('theme-anim');clearTimeout(t);
+    t=setTimeout(function(){root.classList.remove('theme-anim');},350);
+  },true);
+})();
 </script>
 </body>
 </html>

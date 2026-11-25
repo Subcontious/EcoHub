@@ -70,7 +70,7 @@ A doc original descrevia uma arquitetura em 4 camadas com Observer Pattern (`sta
 
 `js/state.js` (`AppState`), `js/app.js` (`EcoHUBApp`), `js/components/card.js` (`CardComponent`), `js/components/modal.js` (`ModalComponent`) e `css/components/card.css` não eram carregados por nenhuma página (ou, no caso de `state.js`, carregado mas nunca chamado) e **foram removidos do repositório**. Se precisar deles como referência, estão no histórico do git antes desta limpeza.
 
-`js/animations.js` (`Animations`) continua carregado por `admin.html`, mas `admin.js` nunca chama `animations.*` — as animações visíveis (toast, troca de aba) são `@keyframes` do CSS acionadas por classe. Não foi removido porque, diferente dos arquivos acima, ele não tem tag `<script>` órfã nem substitui nada que já existe em outro lugar — é só uma API não adotada ainda.
+`js/animations.js` foi removido: `admin.js` nunca o chamava — as animações visíveis (toast, troca de aba) são `@keyframes` do CSS acionadas por classe.
 
 **O que isso significa na prática:** o fluxo de dados real hoje é `data/*.json` (ou `localStorage`, que tem prioridade — veja [Estado e Dados](#estado-e-dados)) → `js/api.js` → manipulação direta do DOM em `admin.js` / no `<script>` inline de `index.html`. Não existe uma camada de estado compartilhado nem componentes reutilizáveis de fato — cada página gerencia seu próprio DOM diretamente. Isso é importante para a migração Wix: **o "estado" a recriar em Velo é o que está em `admin.js` e no `<script>` de `index.html`.**
 
@@ -129,12 +129,36 @@ A doc original descrevia uma arquitetura em 4 camadas com Observer Pattern (`sta
 ## 📁 Estrutura de Pastas
 
 ```
-ecohub-project/
+EcoHub/
 │
-├── 📄 index.html                      # Launcher (tela única, sem sidebar/header)
-├── 📄 admin.html                      # Painel administrativo (4 abas)
-├── 📄 README.md                       # Documentação básica
-├── 📄 PROJECT.md                      # Este arquivo
+├── 📁 EcoplanMain/                    # 🌐 SITE PRINCIPAL (servido em "/" via vercel.json)
+│   ├── index.html                     # Home institucional (/)
+│   ├── sobre.html                     # /sobre
+│   ├── clientes.html                  # /clientes — municípios e autarquias atendidos
+│   ├── area-do-cliente.html           # /area-do-cliente — porta de entrada (EcoHub, Eco Cliente, Eco Admin)
+│   ├── eco-cliente.html               # /eco-cliente — mural de avisos para clientes
+│   ├── eco-administracao.html         # /eco-administracao — publica os avisos do Eco Cliente
+│   ├── ecoadmin.html                  # /ecoadmin — leva ao painel ../admin.html
+│   └── 📁 assets/
+│       ├── logo/                      # Logo claro e escuro
+│       ├── municipios/                # Brasões usados em clientes.html
+│       └── team/                      # Fotos da equipe/escritório
+│
+├── 📁 EcoControl/                     # 📊 Painéis fiscais autocontidos (CSVs vêm de URLs do Wix)
+│   ├── ecocontrolbonitoreform.html    # Bonito de Santa Fé
+│   └── ecocontrolcurraldecima.html    # Curral de Cima
+│
+├── 📄 index.html                      # EcoHub — launcher (tela única, sem sidebar/header)
+├── 📄 admin.html                      # EcoHub — painel administrativo (4 abas)
+├── 📄 vercel.json                     # Rotas limpas do site principal
+├── 📄 README.md / PROJECT.md          # Documentação
+│
+├── 📁 api/                            # Funções serverless do Vercel (login via Wix Data)
+│   ├── login.js
+│   └── _wixClient.js
+│
+├── 📁 assets/
+│   └── Logo_Ecoplan_Dark.png          # Logo do launcher e do admin
 │
 ├── 📁 css/
 │   ├── variables.css                  # 🎨 Design tokens (cores, espaçamento, tipografia) — dark mode é o único tema
@@ -144,30 +168,22 @@ ecohub-project/
 │   ├── animations.css                 # @keyframes (fadeIn, slideInUp, etc.) — usado por admin.html
 │   ├── home.css                       # Só o `.header`/`.header-logo` compartilhado do topo do admin
 │   ├── admin.css                      # Estilos específicos do Painel Admin (sidebar, tabelas, modais)
-│   ├── launcher.css                   # 🖼️ Design system PRÓPRIO do index.html — autocontido,
-│   │                                    #    não reaproveita button.css/modal.css
-│   │
+│   ├── launcher.css                   # 🖼️ Design system PRÓPRIO do index.html — autocontido
 │   └── 📁 components/
-│       ├── button.css                 # Botões — usado só por admin.html (launcher.css tem os próprios)
+│       ├── button.css                 # Botões — usado só por admin.html
 │       ├── modal.css                  # Modais do admin.html (app/cidade/usuário)
 │       ├── form.css                   # Formulários do admin.html
 │       └── table.css                  # Tabelas do admin.html
 │
 ├── 📁 js/
 │   ├── api.js                         # 🌐 ÚNICA porta de entrada para dados — auth real, links calculados
-│   ├── animations.js                  # ⚠️ Carregado pelo admin.html mas nunca chamado
-│   ├── admin.js                       # ⚙️ Toda a lógica do painel admin (4 abas, CRUD completo)
+│   └── admin.js                       # ⚙️ Toda a lógica do painel admin (4 abas, CRUD completo)
 │
-├── 📁 data/                           # Dados iniciais ("seed") — só valem quando localStorage está vazio
-│   ├── apps.json                      # 6 sistemas, cada um com cor própria (usada em ícones/gradientes)
-│   ├── cities.json                    # 24 municípios; cada um pode ganhar `linkOverrides` via admin
-│   ├── users.json                     # 3 usuários DE VERDADE (username + password em texto puro — é demo)
-│   └── access.json                    # Quem acessa o quê — substituiu permissions.json (veja abaixo)
-│
-└── 📁 assets/ (futuro)               # Logos, ícones, imagens
-    ├── icons/
-    ├── logos/
-    └── backgrounds/
+└── 📁 data/                           # Dados iniciais ("seed") — só valem quando localStorage está vazio
+    ├── apps.json                      # 6 sistemas, cada um com cor própria (usada em ícones/gradientes)
+    ├── cities.json                    # 24 municípios; cada um pode ganhar `linkOverrides` via admin
+    ├── users.json                     # 3 usuários DE VERDADE (username + password em texto puro — é demo)
+    └── access.json                    # Quem acessa o quê — substituiu permissions.json
 ```
 
 > `data/permissions.json` **não existe mais** — foi substituído por `data/access.json`, com um formato completamente diferente (mapa aninhado, não array de registros). Se você tem uma versão antiga desta doc ou memória de conversa anterior mencionando `permissions.json`, ela está desatualizada.
@@ -259,11 +275,6 @@ Isso é o que faz o painel admin não ser "só uma maquete" — uma edição lá
 const result = await wixData.query('Apps').ascending('displayOrder').find();
 ```
 Veja a seção [Migração para Wix](#migração-para-wix-fase-2) para o mapeamento completo.
-
----
-
-### **js/animations.js** (`Animations`) — ⚠️ Carregado, não usado
-API continua a mesma (`fadeIn`, `slideInUp`, `scaleIn`, `vibrate`, etc.), mas `admin.js` não chama nenhum desses métodos hoje. As animações visíveis no admin (toast entrando, troca de aba) são CSS puro (`animation: slideInUp ...` disparado por classe). Mantenha isso em mente antes de "consertar uma animação" aqui — o efeito visual provavelmente vem do CSS, não deste arquivo.
 
 ---
 
