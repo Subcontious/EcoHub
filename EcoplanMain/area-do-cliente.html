@@ -102,7 +102,7 @@ body.menu-open .mobile-menu{transform:translateX(0)}
 .portal-intro-lede{margin-top:14px;font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft);line-height:1.65}
 .portals-grid{
   display:grid;
-  grid-template-columns:minmax(0,440px);justify-content:center;
+  grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;
   gap:clamp(18px,2.5vw,28px);
   margin-top:clamp(36px,5vw,52px);
 }
@@ -125,7 +125,9 @@ body.menu-open .mobile-menu{transform:translateX(0)}
   background:radial-gradient(circle,rgba(255,255,255,.055) 1px,transparent 1px);
   background-size:24px 24px;pointer-events:none;
 }
-.pv-metricas{background:linear-gradient(140deg,#152B52,#1E4282)}
+.pv-auditor{background:#000}
+.pv-auditor::after{display:none}
+.pv-auditor img{width:100%;height:100%;object-fit:cover}
 .portal-art{position:relative;z-index:1;filter:drop-shadow(0 6px 22px rgba(0,0,0,.28))}
 .portal-body{
   padding:clamp(24px,3vw,36px);
@@ -162,7 +164,7 @@ body.menu-open .mobile-menu{transform:translateX(0)}
 
 /* ===== FOOTER ===== */
 .footer{background:var(--graphite);color:rgba(255,255,255,.85);padding-top:72px}
-.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:40px;padding-bottom:56px;border-bottom:1px solid var(--graphite-line)}
+.footer-top{display:grid;grid-template-columns:1fr;gap:40px;padding-bottom:56px;border-bottom:1px solid var(--graphite-line)}
 .footer-tagline{font-size:14px;color:rgba(255,255,255,.45);line-height:1.6;max-width:260px;margin-bottom:24px}
 .footer-col-sub{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:20px;margin-top:-10px}
 .footer-socials{display:flex;gap:10px}
@@ -172,8 +174,6 @@ body.menu-open .mobile-menu{transform:translateX(0)}
 .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:11px}
 .footer-col ul li a{font-size:14.5px;color:rgba(255,255,255,.65);transition:color .2s}
 .footer-col ul li a:hover{color:#fff}
-.footer-tce-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.footer-tce-cols h6{font-family:var(--display);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#FF8A4C;margin-bottom:12px;font-weight:700}
 .footer-bottom{display:flex;align-items:center;justify-content:space-between;padding:22px 0;font-size:13px;color:rgba(255,255,255,.3);flex-wrap:wrap;gap:12px}
 
 /* ===== RESPONSIVE ===== */
@@ -292,45 +292,32 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
       <p class="portal-intro-lede reveal d2">Acesse com segurança as ferramentas que a Ecoplan preparou para a sua gestão.</p>
     </div>
     <div class="portals-grid">
-      <!-- ECOMÉTRICAS -->
+      <!-- ECOAUDITOR -->
       <div class="portal-card reveal d3">
-        <div class="portal-visual pv-metricas">
-          <svg class="portal-art" width="220" height="168" viewBox="0 0 220 168" fill="none" aria-hidden="true">
-            <!-- Window -->
-            <rect x="12" y="14" width="196" height="126" rx="13" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.17)" stroke-width="1.5"/>
-            <rect x="12" y="14" width="196" height="34" rx="13" fill="rgba(255,255,255,.06)"/>
-            <rect x="12" y="34" width="196" height="14" fill="rgba(255,255,255,.06)"/>
-            <circle cx="33" cy="31" r="5" fill="rgba(255,255,255,.2)"/>
-            <circle cx="49" cy="31" r="5" fill="rgba(255,255,255,.2)"/>
-            <circle cx="65" cy="31" r="5" fill="rgba(255,255,255,.2)"/>
-            <rect x="84" y="26" width="52" height="10" rx="5" fill="rgba(255,255,255,.1)"/>
-            <!-- Grid -->
-            <line x1="28" y1="120" x2="194" y2="120" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-            <line x1="28" y1="106" x2="194" y2="106" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-            <line x1="28" y1="92" x2="194" y2="92" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-            <line x1="28" y1="78" x2="194" y2="78" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
-            <!-- Bars -->
-            <rect x="34" y="98" width="20" height="22" rx="5" fill="rgba(255,255,255,.17)"/>
-            <rect x="60" y="84" width="20" height="36" rx="5" fill="rgba(255,255,255,.17)"/>
-            <rect x="86" y="104" width="20" height="16" rx="5" fill="rgba(255,255,255,.17)"/>
-            <rect x="112" y="72" width="20" height="48" rx="5" fill="#E8590C"/>
-            <rect x="138" y="88" width="20" height="32" rx="5" fill="rgba(255,255,255,.17)"/>
-            <rect x="164" y="78" width="20" height="42" rx="5" fill="rgba(255,255,255,.17)"/>
-            <!-- Trend line -->
-            <path d="M44 94 L70 82 L96 100 L122 70 L148 86 L174 76" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round" fill="none"/>
-            <circle cx="122" cy="70" r="5" fill="#FF8A4C"/>
-            <circle cx="122" cy="70" r="9" fill="rgba(255,140,70,.22)"/>
-            <!-- KPI card -->
-            <rect x="150" y="50" width="44" height="24" rx="7" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
-            <rect x="157" y="57" width="18" height="4" rx="2" fill="rgba(255,255,255,.28)"/>
-            <rect x="157" y="65" width="12" height="4" rx="2" fill="#E8590C" opacity=".9"/>
-          </svg>
+        <div class="portal-visual pv-auditor">
+          <img src="assets/logo/EcoAuditorLogo.png" alt="EcoAuditor" width="1536" height="1024" />
         </div>
         <div class="portal-body">
           <div class="portal-tag">Indicadores e relatórios</div>
-          <h2 class="portal-name">EcoMétricas</h2>
+          <h2 class="portal-name">EcoAuditor</h2>
           <p class="portal-desc">Acompanhe os indicadores da sua gestão em um painel claro e atualizado.</p>
-          <a href="#" class="btn btn-primary">
+          <a href="https://ecometricas-ecoplan-pb.rogerio712655.chatgpt.site" class="btn btn-primary">
+            Acessar portal
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- ECODOC -->
+      <div class="portal-card reveal d3">
+        <div class="portal-visual pv-auditor">
+          <img src="assets/logo/EcoDocLogo.png" alt="EcoDoc" width="1536" height="1024" />
+        </div>
+        <div class="portal-body">
+          <div class="portal-tag">Documentos</div>
+          <h2 class="portal-name">EcoDoc</h2>
+          <p class="portal-desc">Acesse os documentos da sua gestão em um só lugar.</p>
+          <a href="https://ecodoc-acesso.rogerio712655.chatgpt.site/" class="btn btn-primary">
             Acessar portal
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
@@ -341,6 +328,7 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 </section>
 
 </main>
+
 
 <!-- ===== FOOTER ===== -->
 <footer class="footer">
@@ -353,45 +341,12 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
           <a href="#" class="footer-social" aria-label="LinkedIn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
           </a>
-          <a href="#" class="footer-social" aria-label="Instagram">
+          <a href="https://www.instagram.com/ecoplancontabilidade?gwpx=djJidmNjbXhmaTRm&amp;utm_source=qr" target="_blank" rel="noopener" class="footer-social" aria-label="Instagram">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           </a>
-          <a href="#" class="footer-social" aria-label="WhatsApp">
+          <a href="https://wa.me/5583999572422?text=Ol%C3%A1%2C%20Boa%20tarde!%20Vim%20do%20site%20da%20Ecoplan%20e%20quero%20que%20voc%C3%AA%20me%20ajude%20AGORA!" target="_blank" rel="noopener" class="footer-social" aria-label="WhatsApp">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           </a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h5>Links Úteis</h5>
-        <ul>
-          <li><a href="index.html">Início</a></li>
-          <li><a href="sobre.html">Sobre a Ecoplan</a></li>
-          <li><a href="clientes.html">Clientes</a></li>
-          <li><a href="index.html#familia">Família Ecoplan</a></li>
-          <li><a href="index.html#contato">Contato</a></li>
-          <li><a href="area-do-cliente.html">Área do Cliente</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h5>Tribunais de Contas</h5>
-        <div class="footer-tce-cols">
-          <div>
-            <h6>Paraíba</h6>
-            <ul>
-              <li><a href="#" target="_blank" rel="noopener">TCE-PB</a></li>
-              <li><a href="#" target="_blank" rel="noopener">SAGRES PB</a></li>
-              <li><a href="#" target="_blank" rel="noopener">SIAP</a></li>
-              <li><a href="#" target="_blank" rel="noopener">SIAI</a></li>
-            </ul>
-          </div>
-          <div>
-            <h6>Pernambuco</h6>
-            <ul>
-              <li><a href="#" target="_blank" rel="noopener">TCE-PE</a></li>
-              <li><a href="#" target="_blank" rel="noopener">SAGRES PE</a></li>
-              <li><a href="#" target="_blank" rel="noopener">e-Sfinge</a></li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>

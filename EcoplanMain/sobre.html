@@ -80,7 +80,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:700;line-height:1.08;letter-s
 .btn-primary:hover svg{transform:translateX(4px)}
 .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
-.btn-light{background:#fff;color:var(--ink)}
+.btn-light{background:#fff;color:#16181D}
+.btn-light svg{transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.btn-light:hover svg{transform:translateX(4px)}
 .btn-light:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .btn-outline-light{border:1.5px solid var(--graphite-line);color:#fff}
 .btn-outline-light:hover{background:rgba(255,255,255,.06);transform:translateY(-2px)}
@@ -297,18 +299,16 @@ body.menu-open .mobile-menu{transform:translateX(0)}
 .cta-box .inner{position:relative;z-index:1}
 .cta-box .eyebrow{color:rgba(255,255,255,.85)}
 .cta-box .eyebrow::before{background:rgba(255,255,255,.85)}
-.cta-box h2{color:#fff;font-size:clamp(28px,4.2vw,50px);margin-top:18px}
+.cta-box h2{color:#fff;font-size:clamp(30px,4.6vw,52px);margin-top:18px}
 .cta-box p{color:rgba(255,255,255,.9);font-size:19px;margin-top:18px;max-width:560px;margin-inline:auto}
-.cta-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:32px}
+.cta-box .hero-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:36px}
 
 /* ============================================================
    FOOTER
    ============================================================ */
 .footer{background:var(--graphite);color:rgba(255,255,255,.7);padding-top:clamp(64px,8vw,96px)}
-.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:40px;padding-bottom:56px;border-bottom:1px solid var(--graphite-line)}
+.footer-top{display:grid;grid-template-columns:1fr;gap:40px;padding-bottom:56px;border-bottom:1px solid var(--graphite-line)}
 .footer-col-sub{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:20px;margin-top:-10px}
-.footer-tce-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.footer-tce-cols h6{font-family:var(--display);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#FF8A4C;margin-bottom:12px;font-weight:700}
 .footer-brand-text{display:flex;flex-direction:column;line-height:1.05}
 .footer-brand-text b{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em;color:#fff}
 .footer-brand-text span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:600}
@@ -372,7 +372,7 @@ body.menu-open .mobile-menu{transform:translateX(0)}
   .historia-img{max-width:480px}
   .geracao-img{max-width:480px}
   .geracao-chip{right:0}
-  .footer-top{grid-template-columns:1fr 1fr}
+  .footer-top{grid-template-columns:1fr}
   .footer-top .footer-brand{grid-column:1/-1}
 }
 @media (max-width:860px){
@@ -711,10 +711,12 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
     <div class="cta-box reveal">
       <div class="inner">
         <span class="eyebrow center">Vamos conversar</span>
-        <h2>Conheça o parceiro certo para a sua gestão pública</h2>
-        <p>Fale com um especialista da Ecoplan e descubra como podemos cuidar da contabilidade do seu município com eficiência, transparência e confiança.</p>
-        <div class="cta-actions">
-          <a class="btn btn-outline-light" href="#">Falar no WhatsApp</a>
+        <h2>Conheça um novo conceito em<br>assessoria contábil</h2>
+        <p>Fale com um especialista da Ecoplan e descubra como podemos cuidar da contabilidade do seu município ou da sua empresa com eficiência e confiança.</p>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="https://wa.me/5583999572422?text=Ol%C3%A1%2C%20Boa%20tarde!%20Vim%20do%20site%20da%20Ecoplan%20e%20quero%20que%20voc%C3%AA%20me%20ajude%20AGORA!" target="_blank" rel="noopener">Falar no WhatsApp
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
         </div>
       </div>
     </div>
@@ -733,53 +735,12 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
         </a>
         <p class="footer-about">Desde 1982, unindo a solidez da tradição com a inovação de quem projeta o futuro da gestão pública no Nordeste.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Instagram">
+          <a href="https://www.instagram.com/ecoplancontabilidade?gwpx=djJidmNjbXhmaTRm&amp;utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
           </a>
           <a href="#" aria-label="LinkedIn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
           </a>
-          <a href="#" aria-label="Facebook">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h5>Links Úteis</h5>
-        <ul>
-          <li><a href="#">CRF · FGTS</a></li>
-          <li><a href="#">CND · Pedido</a></li>
-          <li><a href="#">CND · Receita Federal</a></li>
-          <li><a href="#">CNPJ · Situação</a></li>
-          <li><a href="#">CNDT · Pedido</a></li>
-          <li><a href="#">CAUC · Regul. Siafi</a></li>
-          <li><a href="#">CND · Estadual</a></li>
-          <li><a href="#">CND · João Pessoa</a></li>
-          <li><a href="#">CNJ · Pedido</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h5>Tribunais de Contas</h5>
-        <div class="footer-tce-cols">
-          <div>
-            <h6>TCE-PB</h6>
-            <ul>
-              <li><a href="#">Portal do Gestor</a></li>
-              <li><a href="#">Sagres Cidadão</a></li>
-              <li><a href="#">Observatório Sagres</a></li>
-              <li><a href="#">Turmalina</a></li>
-            </ul>
-          </div>
-          <div>
-            <h6>TCE-PE</h6>
-            <ul>
-              <li><a href="#">Sagres</a></li>
-              <li><a href="#">Sagres Pessoal</a></li>
-              <li><a href="#">e-TCEPE</a></li>
-              <li><a href="#">Protocolo</a></li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>
